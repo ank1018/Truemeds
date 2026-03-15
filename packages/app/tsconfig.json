@@ -1,0 +1,12 @@
+{
+  "extends": "@react-native/typescript-config/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@truemeds/io": ["../io/src"],
+      "@truemeds/design-system": ["../design-system/src"]
+    }
+  },
+  "include": ["src/**/*", "index.js", "*.ts", "*.tsx"],
+  "exclude": ["node_modules"]
+}

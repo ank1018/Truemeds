@@ -1,0 +1,1 @@
+/Users/ankursingh/Documents/projects/Truemeds/packages/app/android/app/build/intermediates/cxx/Debug/28253h3a/obj/x86_64

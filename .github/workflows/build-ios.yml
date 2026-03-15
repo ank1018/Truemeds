@@ -1,0 +1,21 @@
+name: Build iOS
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+      - run: yarn install --frozen-lockfile
+      - name: Build iOS (placeholder)
+        run: |
+          # xcodebuild -workspace packages/app/ios/*.xcworkspace -scheme Truemeds -sdk iphonesimulator
+          echo "iOS build requires Xcode project in packages/app/ios"
+        continue-on-error: true

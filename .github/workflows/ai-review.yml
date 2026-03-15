@@ -1,0 +1,14 @@
+name: AI Code Review
+on:
+  pull_request:
+    branches: [main, develop]
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AI review placeholder
+        run: |
+          # Add custom GitHub Action (e.g. Gemini 2.5 Pro) for code quality, security, best practices
+          echo "AI code review - integrate with your preferred provider"
+        continue-on-error: true

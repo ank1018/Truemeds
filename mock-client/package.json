@@ -1,0 +1,16 @@
+{
+  "name": "mock-client",
+  "version": "0.0.1",
+  "private": true,
+  "description": "GraphQL mock server for dev/staging",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "express-graphql": "^0.12.0",
+    "graphql": "^16.9.0"
+  }
+}

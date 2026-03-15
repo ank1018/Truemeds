@@ -1,0 +1,2 @@
+# Placeholder: add home/featured content query when backend is ready
+# query HomeContent { featuredProducts { nodes { id title price } } }

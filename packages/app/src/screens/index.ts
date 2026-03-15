@@ -1,0 +1,10 @@
+export { HomeView } from './home';
+export { ProductDetailView } from './product-detail';
+export { CategoryView } from './category';
+export { MyOrdersView } from './my-orders';
+export { AccountView } from './account';
+export { CartView } from './cart';
+export { CheckoutView } from './checkout';
+export { PaymentView } from './payment';
+export { AuthView } from './auth';
+export { WishlistView } from './wishlist';

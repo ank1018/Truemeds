@@ -1,0 +1,19 @@
+name: Bundle size
+on:
+  pull_request:
+    branches: [main, develop]
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+      - run: yarn install --frozen-lockfile
+      - name: Bundle size check (placeholder)
+        run: |
+          # Add: metro bundle --platform android && wc -c for regression
+          echo "Bundle size check - add metro bundle step"
+        continue-on-error: true

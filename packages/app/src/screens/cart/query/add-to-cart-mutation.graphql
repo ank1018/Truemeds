@@ -1,0 +1,6 @@
+mutation AddToCart($productId: ID!) {
+  addToCart(productId: $productId) {
+    id
+    itemCount
+  }
+}

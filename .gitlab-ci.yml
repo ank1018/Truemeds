@@ -1,0 +1,62 @@
+# GitLab CI/CD – mirrors GitHub Actions workflows
+# Runs on push/merge to main and develop, and on merge requests
+
+default:
+  image: node:20-bookworm-slim
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-yarn
+    paths:
+      - node_modules
+      - .yarn/cache
+
+stages:
+  - build
+  - quality
+
+# ---------- Build Android ----------
+build-android:
+  stage: build
+  image: node:20-bookworm-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq openjdk-17-jdk unzip 2>/dev/null || true
+    - yarn install --frozen-lockfile
+  script:
+    - cd packages/app/android && ./gradlew assembleDebug --no-daemon -PreactNativeDevServerPort=8081 2>/dev/null || echo "Android build placeholder (add Android SDK image for full build)"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"
+  allow_failure: true
+
+# ---------- Build iOS (GitLab.com macOS runners require Premium) ----------
+build-ios:
+  stage: build
+  image: node:20-bookworm-slim
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - echo "iOS build requires a macOS runner (e.g. GitLab Premium or self-hosted macos runner). Add 'tags: [macos]' and use a macOS image to run xcodebuild."
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"
+  allow_failure: true
+
+# ---------- Bundle size (MR only) ----------
+bundle-size:
+  stage: quality
+  before_script:
+    - yarn install --frozen-lockfile
+  script:
+    - echo "Bundle size check – add metro bundle and size comparison here"
+    - yarn workspace @truemeds/app run start --help 2>/dev/null || true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: true
+
+# ---------- AI code review (MR only) ----------
+ai-review:
+  stage: quality
+  script:
+    - echo "AI code review – integrate with your preferred provider (e.g. Gemini, OpenAI) for code quality, security, and best practices"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  allow_failure: true

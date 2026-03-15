@@ -1,0 +1,9 @@
+query HomeProducts {
+  products {
+    nodes {
+      id
+      title
+      price
+    }
+  }
+}

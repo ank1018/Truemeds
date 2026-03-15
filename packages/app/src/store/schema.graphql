@@ -1,0 +1,29 @@
+scalar ID
+scalar String
+scalar Int
+scalar Float
+scalar Boolean
+
+type Query {
+  product(id: ID!): Product
+  products: ProductConnection
+}
+
+type Product {
+  id: ID!
+  title: String!
+  price: Float
+}
+
+type ProductConnection {
+  nodes: [Product!]!
+}
+
+type Mutation {
+  addToCart(productId: ID!): Cart
+}
+
+type Cart {
+  id: ID
+  itemCount: Int
+}

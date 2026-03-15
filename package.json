@@ -1,0 +1,21 @@
+{
+  "name": "truemeds",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "gql": "yarn workspace @truemeds/app gql",
+    "gql-update": "yarn workspace @truemeds/app gql-update",
+    "android": "yarn workspace @truemeds/app android",
+    "ios": "yarn workspace @truemeds/app ios",
+    "start": "yarn workspace @truemeds/app start",
+    "test": "yarn workspace @truemeds/app test",
+    "e2e": "yarn workspace @truemeds/app e2e",
+    "mock": "node mock-client/server.js",
+    "install:all": "yarn && (cd mock-client && yarn)"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
