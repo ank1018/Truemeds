@@ -1,25 +1,38 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { skipToken } from '@reduxjs/toolkit/query/react';
 import { Button, Text } from '../../atoms';
 import { AddToCartButton } from '../../molecules';
 import { navigate } from '../../store/navigation-store/navigation-store.reducers';
-import type { RootState } from '../../store';
+import { useAppDispatch, useAppSelector, useGetProductQuery } from '../../store';
+import type { RootStackParamList } from '../../navigation/types';
 
 export function ProductDetailView() {
-  const dispatch = useDispatch();
-  const selectedId = useSelector((s: RootState) => s.productDetail.selectedId);
-  const product = selectedId
-    ? useSelector((s: RootState) => s.products.byId[selectedId])
-    : null;
+  const dispatch = useAppDispatch();
+  const route = useRoute<RouteProp<RootStackParamList, 'ProductDetail'>>();
+  const selectedId = useAppSelector((s) => s.productDetail.selectedId);
+  const productId = route.params?.productId ?? selectedId ?? null;
+  const { data: product, isLoading } = useGetProductQuery(productId ?? skipToken);
 
   const goBack = () => dispatch(navigate({ flowState: 'HOME', navType: 'POP' }));
 
   return (
     <View style={styles.container}>
-      <Text variant="title" style={styles.title}>{product?.title ?? 'Product'}</Text>
-      {product?.price != null && <Text style={styles.price}>₹{product.price}</Text>}
-      {product && <AddToCartButton productId={product.id} title={product.title} price={product.price} />}
+      {isLoading && <Text style={styles.title}>Loading…</Text>}
+      {!isLoading && (
+        <>
+          <Text variant="title" style={styles.title}>{product?.title ?? 'Product'}</Text>
+          {product?.price != null && <Text style={styles.price}>₹{product.price}</Text>}
+          {product && (
+            <AddToCartButton
+              productId={product.id}
+              title={product.title}
+              price={product.price ?? undefined}
+            />
+          )}
+        </>
+      )}
       <Button title="Back" onPress={goBack} variant="secondary" />
     </View>
   );

@@ -1,23 +1,14 @@
 import { createAppAsyncThunk } from '../../store/store.types';
-import { graphQLIOAction } from '@truemeds/io';
 import { setSelectedId } from './product-detail.reducers';
-import { setProduct } from '../../store/products-store/products-store.reducers';
 
+/**
+ * Sets the selected product ID for the Product Detail screen.
+ * Product data is fetched via RTK Query (useGetProductQuery).
+ * For navigation with params, use navigate({ flowState: 'PRODUCT_DETAIL', params: { productId } }).
+ */
 export const openProductThunk = createAppAsyncThunk<void, string>(
   'productDetail/open',
-  async (id, { dispatch, extra }) => {
+  async (id, { dispatch }) => {
     dispatch(setSelectedId(id));
-    const result = extra.runIO(
-      graphQLIOAction({
-        operationName: 'GetProduct',
-        query: `query GetProduct($id: ID!) { product(id: $id) { id title price } }`,
-        variables: { id },
-      })
-    );
-    const data = result instanceof Promise ? await result : result;
-    const parsed = data as { product?: { id: string; title: string; price?: number } } | undefined;
-    if (parsed?.product) {
-      dispatch(setProduct(parsed.product));
-    }
   }
 );

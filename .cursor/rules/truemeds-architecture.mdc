@@ -8,6 +8,6 @@ alwaysApply: true
 - **Three packages**: `app`, `io`, `design-system`. UI and icons live in `packages/app` as folders `src/ui-components/`, `src/icons/`.
 - **UI layers**: **Screen** (with state) in `screens/`; **molecule** (with state) in `molecules/`; **atom** (no state, dumb) in `atoms/`. State only through reducers; side effects only through thunks calling `extra.runIO(IOAction)`.
 - **IO**: All side effects go through `@truemeds/io`: use `fcRunIO(action, availableIO(props))`. Never call API/storage/navigation directly from app code.
-- **Store**: Redux Toolkit per-feature: `store/{feature}-store/{feature}-store.slice.ts`, `*.thunks.ts`, `*.types.ts`, `query/*.graphql`. Reducers are pure; thunks call IO.
+- **Store**: Redux Toolkit per-feature: `store/{feature}-store/{feature}-store.reducers.ts`, `*.actions.ts`, `*.types.ts`, `query/*.graphql`. RTK Query (`store/api/`) for server state; thunks for commands (storage, navigation). Reducers are pure; thunks call IO.
 - **Navigation**: FlowState enum + `componentRegistry` map; NavigatorIO in `availableIO` performs navigation via dispatched `navigate` action.
 - **Naming**: slices and thunks use kebab-case store folder names (e.g. `cart-store`, `products-store`).

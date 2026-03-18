@@ -41,8 +41,9 @@ store/{feature}-store/
 └── query/                       	    # GraphQL queries/mutations (co-located)
     └── add-to-cart-mutation.graphql
 State Management
-Use Redux and Redux Toolkit (@reduxjs/toolkit). We will optimize later for Less boilerplate, dynamic slices, async-in-slice, preload support.
-slices: cart, auth, products, checkout, wishlist
+Use Redux and Redux Toolkit (@reduxjs/toolkit) with RTK Query for server state.
+- RTK Query: Server data (products, posts). Custom baseQuery delegates to runIO so all API calls go through the IO layer. Hooks: useGetPostsQuery, useGetProductQuery, etc.
+- Slices: cart, auth, products, checkout, wishlist for client state. Thunks for commands (storage, navigation, analytics).
 Side Effect & IO Handling
 side-effect management system that treats all side effects (API calls, navigation, storage, analytics, etc.) as first-class citizens.
 Central IO Layer

@@ -10,6 +10,7 @@ import { wishlistReducer } from '../screens/wishlist';
 import { paymentReducer } from '../screens/payment';
 import { productCardReducer } from '../molecules/product-card';
 import { addToCartButtonReducer } from '../molecules/add-to-cart-button';
+import { baseApi } from './api/baseApi';
 
 export const rootReducer = combineReducers({
   cart: cartReducer,
@@ -23,6 +24,7 @@ export const rootReducer = combineReducers({
   productDetail: productDetailReducer,
   productCard: productCardReducer,
   addToCartButton: addToCartButtonReducer,
+  [baseApi.reducerPath]: baseApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

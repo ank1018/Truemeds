@@ -2812,7 +2812,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-async-storage/async-storage@npm:^1.23.1, @react-native-async-storage/async-storage@npm:^1.24.0":
+"@react-native-async-storage/async-storage@npm:^1.23.1":
   version: 1.24.0
   resolution: "@react-native-async-storage/async-storage@npm:1.24.0"
   dependencies:
@@ -3476,7 +3476,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@truemeds/io@workspace:packages/io"
   dependencies:
-    "@react-native-async-storage/async-storage": "npm:^1.24.0"
     graphql: "npm:^16.9.0"
     graphql-request: "npm:^6.1.0"
     react-native-mmkv: "npm:^2.12.2"

@@ -1,6 +1,9 @@
 # Store (Redux)
 
-State is updated only through **reducers**. Side effects (API, storage, navigation) are performed by **thunks** that call the central **IO** layer (`fcRunIO`).
+State is updated only through **reducers**. Side effects go through the central **IO** layer (`fcRunIO`).
+
+- **Server state (queries/mutations)**: Use **RTK Query** via `useGetPostsQuery`, `useGetProductQuery`, etc. A custom `baseQuery` delegates to `runIO`, so all API calls still flow through the IO layer.
+- **Commands (storage, navigation, analytics)**: Use **thunks** that call `extra.runIO(IOAction)`.
 
 ## Global vs local stores
 
@@ -11,26 +14,39 @@ State is updated only through **reducers**. Side effects (API, storage, navigati
 
 ```
 store/
+  api/
+    baseApi.ts                   # createApi, baseQuery, tagTypes (empty endpoints)
+    createIOBaseQuery.ts         # baseQuery that delegates to runIO
+  products-store/
+    products.api.ts              # injectEndpoints: getProduct, getHomeProducts
   {feature}-store/
-    {feature}-store.reducers.ts  # createSlice – pure reducers only
-    {feature}-store.actions.ts   # createAppThunks / createAppAsyncThunk – calls extra.runIO(IOAction)
-    {feature}-store.types.ts     # types for state and payloads
-    query/                       # co-located GraphQL (optional)
-      *.graphql
+    {feature}-store.reducers.ts
+    {feature}-store.actions.ts
+    ...
+screens/home/
+  home.api.ts                    # injectEndpoints: getPosts, getComments
+  home.reducers.ts
+  home.actions.ts
+  ...
 ```
 
 Screens and molecules use the same pattern: `{name}.reducers.ts`, `{name}.actions.ts`, `{name}.types.ts`, `{name}.view.tsx` (screens).
 
 - **Reducers**: `createSlice` with reducers. No side effects; no `fetch`, no `dispatch` of other slices inside reducers.
-- **Actions**: `createAppThunks(prefix, { ... })` for no-arg thunks, or `createAppAsyncThunk` for thunks with args. All IO goes through `extra.runIO(action)`.
+- **Actions**: For commands (storage, navigation, analytics) use `createAppThunks` or `createAppAsyncThunk`; all IO goes through `extra.runIO(action)`. For server data, use RTK Query hooks (`useGetXQuery`, `useXMutation`).
 - **Types**: State shape and action payloads.
 - **query/*.graphql**: Operations used by actions; run `yarn gql` to generate types.
 
 ## Flow
 
-1. **UI** (screen/molecule) dispatches an **action thunk** (e.g. `addToCartThunk`).
-2. Thunk calls **`extra.runIO(IOAction)`** (e.g. `graphQLIOAction({ query, variables })`).
-3. **IO layer** (`@truemeds/io`) runs the effect; thunk gets the result.
-4. Thunk **dispatches reducer actions** to update state (e.g. `setItemCount`, `addItem`).
+**RTK Query (server data)**:
+1. Component uses `useGetPostsQuery()` or `useGetProductQuery(id)`.
+2. RTK Query’s custom `baseQuery` calls `runIO(graphQLIOAction(...))` or `runIO({ type: 'REST', ... })`.
+3. IO layer executes the request; data is cached in the `api` slice.
 
-Reducers never call IO. Thunks never mutate state directly; they dispatch reducer actions.
+**Thunks (commands)**:
+1. UI dispatches a thunk (e.g. `addToCartThunk`, `testStorageThunk`).
+2. Thunk calls `extra.runIO(IOAction)`.
+3. IO layer runs the effect; thunk dispatches reducer actions to update state.
+
+Reducers never call IO. Thunks never mutate state directly.

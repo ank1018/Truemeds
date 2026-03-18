@@ -1,45 +1,61 @@
-import React, { useEffect } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { Button, Text } from '../../atoms';
 import { navigate } from '../../store/navigation-store/navigation-store.reducers';
 import type { FlowState } from '../../navigation';
 import { useAppTheme } from '../../theme';
 import { useThemePalette } from '@truemeds/design-system';
-import { fetchPostsThunk, testStorageThunk } from './home.actions';
-import { useAppDispatch, useAppSelector } from '../../store';
+import { testStorageThunk } from './home.actions';
+import { useAppDispatch, useAppSelector, useGetPostsQuery, useGetCommentsQuery } from '../../store';
+
+const PRODUCTS_LIMIT = 10;
 
 export function HomeView() {
   const dispatch = useAppDispatch();
   const { mode, toggleTheme } = useAppTheme();
   const palette = useThemePalette();
-  const { posts, loading, error, storageTestValue } = useAppSelector((s) => s.home);
+  const { data: posts = [], isLoading: postsLoading, error: postsError } = useGetPostsQuery();
+  const { data: comments = [], isLoading: commentsLoading, error: commentsError } = useGetCommentsQuery();
+  const storageTestValue = useAppSelector((s) => s.home.storageTestValue);
 
-  useEffect(() => {
-    dispatch(fetchPostsThunk());
-  }, [dispatch]);
+  const products = posts.slice(0, PRODUCTS_LIMIT);
+  const isLoading = postsLoading || commentsLoading;
+  const error = postsError ?? commentsError;
 
   const goTo = (flowState: FlowState) => {
     dispatch(navigate({ flowState, navType: 'PUSH' }));
   };
 
+  const renderError = () =>
+    error != null ? (
+      <Text style={{ ...styles.error, color: palette.title }}>
+        {typeof error === 'object' && 'error' in error ? String((error as { error: string }).error) : 'Failed to load'}
+      </Text>
+    ) : null;
+
   return (
-    <View style={[styles.container, { backgroundColor: palette.background }]}>
+    <ScrollView style={[styles.container, { backgroundColor: palette.background }]}>
       <Text variant="title" style={{ ...styles.title, color: palette.title }}>Home</Text>
 
-      {loading && <Text style={{ color: palette.title }}>Loading…</Text>}
-      {error != null && <Text style={{ ...styles.error, color: palette.title }}>{error}</Text>}
+      {isLoading && <Text style={{ color: palette.title }}>Loading…</Text>}
+      {renderError()}
 
-      <FlatList
-        data={posts}
-        keyExtractor={(item) => String(item.id)}
-        style={styles.list}
-        renderItem={({ item }) => (
-          <View style={[styles.card, { backgroundColor: palette.background }]}>
-            <Text style={{ ...styles.postTitle, color: palette.title }}>{item.title}</Text>
-            <Text style={{ ...styles.postBody, color: palette.title }}>{item.body}</Text>
-          </View>
-        )}
-      />
+      <Text variant="title" style={{ ...styles.sectionTitle, color: palette.title }}>Products (10)</Text>
+      {products.map((item) => (
+        <View key={item.id} style={[styles.card, { backgroundColor: palette.background }]}>
+          <Text style={{ ...styles.postTitle, color: palette.title }}>{item.title}</Text>
+          <Text style={{ ...styles.postBody, color: palette.title }}>{item.body}</Text>
+        </View>
+      ))}
+
+      <Text variant="title" style={{ ...styles.sectionTitle, color: palette.title }}>Comments (Post 1)</Text>
+      {comments.map((item) => (
+        <View key={item.id} style={[styles.card, styles.commentCard, { backgroundColor: palette.background }]}>
+          <Text style={{ ...styles.commentName, color: palette.title }}>{item.name}</Text>
+          <Text style={{ ...styles.commentEmail, color: palette.title }}>{item.email}</Text>
+          <Text style={{ ...styles.postBody, color: palette.title }}>{item.body}</Text>
+        </View>
+      ))}
 
       {storageTestValue != null && (
         <Text style={{ ...styles.storageTest, color: palette.title }}>
@@ -54,7 +70,7 @@ export function HomeView() {
         variant="secondary"
         style={styles.themeButton}
       />
-    </View>
+    </ScrollView>
   );
 }
 
@@ -72,6 +88,12 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginTop: 16,
+    marginBottom: 8,
   },
   card: {
     borderRadius: 8,
@@ -92,6 +114,20 @@ const styles = StyleSheet.create({
   postBody: {
     fontSize: 12,
     opacity: 0.7,
+  },
+  commentCard: {
+    borderLeftWidth: 3,
+    borderLeftColor: '#888',
+  },
+  commentName: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  commentEmail: {
+    fontSize: 11,
+    opacity: 0.8,
+    marginBottom: 4,
   },
   themeButton: {
     marginTop: 8,

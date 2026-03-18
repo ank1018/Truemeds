@@ -13,10 +13,6 @@ export type Post = {
 
 export type HomeState = {
   lastVisitedAt: number | null;
-  products: HomeProduct[];
-  posts: Post[];
-  loading: boolean;
-  error: string | null;
   /** Last value read from storage during "Test storage" (for testing Storage IO). */
   storageTestValue: string | null;
 };

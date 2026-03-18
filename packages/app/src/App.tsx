@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useEffect } from 'react';
 import { Provider } from 'react-redux';
-import { AppThemeProvider } from './theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createStore } from './store';
 import { getConfigCached } from './config';
@@ -12,8 +12,16 @@ import { AppNavigator } from './navigation/AppNavigator';
 import { navigationRef } from './navigation/navigationRef';
 import { getFlowStateFromNavigationState } from './navigation/types';
 import type { FlowState } from './navigation';
+import { AppThemeProvider } from './theme';
 
 const dispatchRef = { current: null as ReturnType<typeof createStore>['dispatch'] | null };
+
+/** AsyncStorage adapter – works in simulator/remote debugger (MMKV requires JSI on-device). */
+const storageAdapter = {
+  getItem: (key: string) => AsyncStorage.getItem(key),
+  setItem: (key: string, value: string) => AsyncStorage.setItem(key, value),
+  removeItem: (key: string) => AsyncStorage.removeItem(key),
+};
 
 function runIOImpl(action: IOAction): void | Promise<unknown> {
   const dispatch = dispatchRef.current;
@@ -21,6 +29,7 @@ function runIOImpl(action: IOAction): void | Promise<unknown> {
   const props = {
     apiUrl: config.API_URL,
     getToken: () => null as string | null,
+    storage: storageAdapter,
     navigator: dispatch
       ? {
           navigate: (flowState: string, navType: import('@truemeds/io').NavigationType) => {

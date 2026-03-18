@@ -5,3 +5,4 @@ export type { GetState, RunIO, StoreExtra } from './store.types';
 export { createAppAsyncThunk } from './store.types';
 export { createAppThunks } from './createAppThunks';
 export { useAppDispatch, useAppSelector } from './hooks';
+export { useGetPostsQuery, useGetCommentsQuery, useGetHomeProductsQuery, useGetProductQuery } from './api';

@@ -2,8 +2,10 @@ import { configureStore } from '@reduxjs/toolkit';
 import { rootReducer } from './rootReducer';
 import type { RunIO } from './store.types';
 import { navigationBridgeMiddleware } from './navigation-store/navigation-store.bridge';
+import { baseApi, setRunIORef } from './api';
 
 export function createStore(runIO: RunIO) {
+  setRunIORef(runIO);
   return configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
@@ -11,7 +13,9 @@ export function createStore(runIO: RunIO) {
         thunk: {
           extraArgument: { runIO },
         },
-      }).prepend(navigationBridgeMiddleware),
+      })
+        .prepend(navigationBridgeMiddleware)
+        .concat(baseApi.middleware),
   });
 }
 

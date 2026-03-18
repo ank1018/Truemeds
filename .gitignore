@@ -9,4 +9,10 @@ build/
 .expo/
 .react-native/
 android/app/build/
+android/app/.cxx/
+android/.gradle/
+packages/app/android/.gradle/
+packages/app/android/app/.cxx/
+.yarn/install-state.gz
+.yarn/cache/
 ios/build/
